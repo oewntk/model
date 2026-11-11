@@ -11,10 +11,11 @@ class TestRelationTarget {
 
     private val synsetIdList = listOf(
         "00001740-n",
+        "00001740-e",
     )
 
     private val senseKeyList = listOf(
-        "jest%1:00:00::"
+        "jest%1:00:00::",
     )
 
     @Test

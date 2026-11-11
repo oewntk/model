@@ -55,6 +55,11 @@ class TestRelation {
         "vehicle",
     )
 
+    private val list2 = listOf(
+        "domain_usage",
+        "has_domain_usage",
+    )
+
     //init {
     //    println(RELATION_RE)
     //}
@@ -63,6 +68,13 @@ class TestRelation {
     fun testRelationMatch() {
         list.forEach {
             assert(it.isRelation()) { "$it not a relation" }
+        }
+    }
+
+    @Test
+    fun testRelationMatch2() {
+        list2.forEach {
+            assertFalse(it.isRelation())
         }
     }
 

@@ -349,7 +349,7 @@ fun Synset.toOEWNData(includeLexFile: Boolean = false, leaveRedundantRelation: B
         relations
             ?.filterNot { leaveRedundantRelation && it.key in INVERSE_SYNSET_RELATIONS_SET }
             ?.forEach { (rel, targetIds) ->
-                this[rel.id] = targetIds.toList()
+                this[rel.id] = targetIds.map { it.id }.toList()
             }
         wikidata?.let { if (it.isNotEmpty()) this[KEY_WIKIDATA] = if (it.size == 1) it[0] else it }
         ili?.let { this[KEY_ILI] = it }

@@ -37,14 +37,14 @@ value class Relation(val id: String) : Comparable<Relation>, Serializable {
         val INVERSE_SYNSET_RELATIONS = mapOf(
             "hypernym" to "hyponym",
             "instance_hypernym" to "instance_hyponym",
-            "mero_part" to "holo_part",
-            "mero_member" to "holo_member",
+            //"mero_part" to "holo_part",
+            //"mero_member" to "holo_member",
             "mero_substance" to "holo_substance",
             "causes" to "is_caused_by",
             "entails" to "is_entailed_by",
             "exemplifies" to "is_exemplified_by",
-            "domain_topic" to "has_domain_topic",
-            "domain_region" to "has_domain_region",
+            //"domain_topic" to "has_domain_topic",
+            //"domain_region" to "has_domain_region",
         )
 
         val SENSE_RELATIONS = arrayOf(

@@ -31,10 +31,12 @@ enum class SynsetType(val value: Char) {
     E('e') {
         override fun toPartOfSpeech(): PartOfSpeech = PartOfSpeech.E
         override fun toCategory(): Category = Category.E
+        override fun flatten(): SynsetType = N
     };
 
     abstract fun toPartOfSpeech(): PartOfSpeech
     abstract fun toCategory(): Category
+    open fun flatten(): SynsetType = this
 
     override fun toString(): String {
         throw IllegalAccessException("Illegal: use .value ${this.value}")

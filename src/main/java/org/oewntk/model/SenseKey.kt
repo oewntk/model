@@ -19,7 +19,7 @@ value class SenseKey(val id: String) : Comparable<SenseKey>, Serializable {
 
     companion object {
 
-        val SENSEKEY_RE = "(?!$SYNSET_ID_RE$)[${ESC_LEMMA_CHARS_RE}]+%\\d+:\\d+:\\d+:[${ESC_LEMMA_CHARS_RE}]*:\\d*"
+        const val SENSEKEY_RE = "(?!$SYNSET_ID_RE$)[${ESC_LEMMA_CHARS_RE}]+%\\d+:\\d+:\\d+:[${ESC_LEMMA_CHARS_RE}]*:\\d*"
 
         val senseKeyRegex = "^$SENSEKEY_RE$".toRegex()
 

@@ -61,8 +61,7 @@ class TestLexicographicOrder {
 
     companion object {
 
-        private val silent = !System.getProperties().containsKey("VERBOSE") && if (System.getProperties().containsKey("SILENT")) true
-        else true
+        private val silent = !System.getProperties().containsKey("VERBOSE") && System.getProperties().containsKey("SILENT")
 
         private val ps: PrintStream = if (!silent) Tracing.psInfo else Tracing.psNull
   }

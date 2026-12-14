@@ -103,11 +103,11 @@ value class Relation(val id: String) : Comparable<Relation>, Serializable {
         val SENSE_RELATIONS = arrayOf(
             "antonym",
             "similar",
-            "exemplifies", "is_exemplified_by",
             "derivation",
             "pertainym", "is_pertainym_of",
             "participle",
             "also",
+            "exemplifies", "is_exemplified_by",
             "domain_region", "has_domain_region",
             "domain_topic", "has_domain_topic",
             "collocation",

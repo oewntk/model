@@ -1,5 +1,7 @@
 package org.oewntk.model
 
+private const val LEGACY: Boolean = false
+
 // K E Y S
 
 private const val KEY_ADJPOSITION = "adjPosition"
@@ -185,7 +187,7 @@ fun lexFromData(dict: Map<String, Any>): Lex {
  * @preceiver synset
  * @return serializable dict
  */
-fun Synset.toData(includeLexFile: Boolean = false): Map<String, Any> {
+fun Synset.toData(includeLexFile: Boolean = !LEGACY): Map<String, Any> {
     return mutableMapOf(
         KEY_ID to synsetId,
         KEY_TYPE to type.value,
@@ -209,7 +211,7 @@ fun Synset.toData(includeLexFile: Boolean = false): Map<String, Any> {
  * @param dict dictionary
  * @return synset
  */
-fun synsetFromData(dict: Map<String, Any>, includeLexFile: Boolean = false): Synset {
+fun synsetFromData(dict: Map<String, Any>, includeLexFile: Boolean = !LEGACY): Synset {
     val synsetId = SynsetId(dict[KEY_ID] as String)
     val type = typeFromData(dict)
     val domain = dict[KEY_DOMAIN] as Domain

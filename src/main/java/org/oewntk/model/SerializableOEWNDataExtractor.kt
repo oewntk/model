@@ -6,6 +6,8 @@ import org.oewntk.model.Relation.Companion.SYNSET_RELATIONS
 
 typealias Filename = String
 
+private const val LEGACY: Boolean = true
+
 // K E Y S
 
 private const val KEY_ADJPOSITION = "adjposition"
@@ -138,10 +140,7 @@ fun pronunciationFromOEWNData(dict: Map<String, Any>): Pronunciation {
  * - sense
  * - source
  */
-fun Lex.toOEWNDataValue(
-    senseResolver: (SenseKey) -> Sense?,
-    includeLexFile: Boolean = false,
-): Map<String, Any> {
+fun Lex.toOEWNDataValue(senseResolver: (SenseKey) -> Sense?, includeLexFile: Boolean = !LEGACY): Map<String, Any> {
     val serializedSenses = senseKeys
         .map { senseResolver.invoke(it)!! }
         .map { it.toOEWNData() }
@@ -171,7 +170,7 @@ fun Lex.toOEWNDataValue(
  * - sense
  * - source
  */
-fun Lex.toOEWNData(senseResolver: (SenseKey) -> Sense?, includeLexFile: Boolean = false): Map<String, Any> {
+fun Lex.toOEWNData(senseResolver: (SenseKey) -> Sense?, includeLexFile: Boolean = !LEGACY): Map<String, Any> {
     val serializedSenses = senseKeys
         .map { senseResolver.invoke(it)!! }
         .map { it.toOEWNData() }
@@ -229,7 +228,7 @@ fun lexFromOEWNData(
  * - sent
  * - <relations>
  */
-fun Sense.toOEWNData(includeVerbTemplates: Boolean = true, includeTagCount: Boolean = true): Map<String, Any> {
+fun Sense.toOEWNData(includeVerbTemplates: Boolean = !LEGACY, includeTagCount: Boolean = !LEGACY): Map<String, Any> {
     return mutableMapOf<String, Any>(
         KEY_ID to senseKey,
         KEY_SYNSET to synsetId,
@@ -320,13 +319,13 @@ fun Sequence<Sense>.toOEWNData(): List<Any> {
  * - ili
  * - <relations>
  */
-fun Synset.toOEWNDataValue(includeLexFile: Boolean = false): Map<String, Any> {
+fun Synset.toOEWNDataValue(includeLexFile: Boolean = !LEGACY, includeDomain: Boolean = !LEGACY): Map<String, Any> {
     return mutableMapOf(
         KEY_PART_OF_SPEECH to type.value,
         KEY_DEFINITION to definitions,
         KEY_MEMBERS to members.toList(),
-        KEY_DOMAIN to domain,
     ).apply {
+        if (includeDomain) this[KEY_DOMAIN] = domain
         examples?.let {
             this[KEY_EXAMPLE] = it.map { it2 ->
                 if (it2.source == null) it2.text else mapOf(
@@ -362,14 +361,14 @@ fun Synset.toOEWNDataValue(includeLexFile: Boolean = false): Map<String, Any> {
  * - ili
  * - <relations>
  */
-fun Synset.toOEWNData(includeLexFile: Boolean = false): Map<String, Any> {
+fun Synset.toOEWNData(includeLexFile: Boolean = !LEGACY, includeDomain: Boolean = !LEGACY): Map<String, Any> {
     return mutableMapOf(
         KEY_SYNSETID to synsetId,
         KEY_SYNSETTYPE to type.value,
         KEY_DEFINITION to definitions,
         KEY_MEMBERS to members.toList(),
-        KEY_DOMAIN to domain,
     ).apply {
+        if (includeDomain) this[KEY_DOMAIN] = domain
         examples?.let {
             this[KEY_EXAMPLE] = it.map { it2 ->
                 if (it2.source == null) it2.text else mapOf(
@@ -396,7 +395,7 @@ fun Synset.toOEWNData(includeLexFile: Boolean = false): Map<String, Any> {
  * @param dict dictionary
  * @return synset
  */
-fun synsetFromOEWNData(synsetId: SynsetId, dict: Map<String, Any>, includeLexFile: Boolean = false): Synset {
+fun synsetFromOEWNData(synsetId: SynsetId, dict: Map<String, Any>, includeLexFile: Boolean = !LEGACY): Synset {
 
     val type = SynsetType.fromChar((dict[KEY_PART_OF_SPEECH] as String)[0])
     val domain = dict[KEY_DOMAIN] as Domain

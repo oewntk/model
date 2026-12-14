@@ -27,7 +27,7 @@ data class LexId(val lemma: Lemma, val partOfSpeech: PartOfSpeech, val discrimin
 
     companion object {
 
-        val LEXID_RE = "$LEMMA_RE,[nvar]-?[\\d]?"
+        const val LEXID_RE = "$LEMMA_RE,[nvar]-?[\\d]?"
 
         val lexIdRegex = "^$LEXID_RE$".toRegex()
 

@@ -19,10 +19,6 @@ object InverseRelationFactory {
 
     val INVERSE_SENSE_RELATIONS_MAP = INVERSE_SENSE_RELATIONS.mapKeys { (k, _) -> Relation(k) }.mapValues { (_, v) -> Relation(v) }
 
-    val INVERSE_SYNSET_RELATIONS_SET = INVERSE_SYNSET_RELATIONS_MAP.values
-
-    val INVERSE_SENSE_RELATIONS_SET = INVERSE_SENSE_RELATIONS_MAP.values
-
     /**
      * Generate inverse synset relations
      *

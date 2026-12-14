@@ -362,7 +362,7 @@ fun Synset.toOEWNDataValue(includeLexFile: Boolean = false): Map<String, Any> {
  * - ili
  * - <relations>
  */
-fun Synset.toOEWNData(includeLexFile: Boolean = false, leaveRedundantRelation: Boolean = false): Map<String, Any> {
+fun Synset.toOEWNData(includeLexFile: Boolean = false): Map<String, Any> {
     return mutableMapOf(
         KEY_SYNSETID to synsetId,
         KEY_SYNSETTYPE to type.value,
@@ -380,7 +380,6 @@ fun Synset.toOEWNData(includeLexFile: Boolean = false, leaveRedundantRelation: B
         }
         usages?.let { this[KEY_USAGE] = it }
         relations
-            ?.filterNot { leaveRedundantRelation && it.key in IGNORE_SYNSET_RELATIONS }
             ?.forEach { (rel, targetIds) ->
                 this[rel.id] = targetIds.map { it.id }.toList()
             }

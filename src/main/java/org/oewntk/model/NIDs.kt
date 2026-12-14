@@ -346,8 +346,8 @@ object NIDs {
      */
     @Throws(IOException::class)
     private fun printSensesWordsSynsetsNIDs(ps: PrintStream, model: CoreModel) {
-        val wordToNID = NIDs.makeWordNIDs(model.lexes)
-        val synsetIdToNID = NIDs.makeSynsetNIDs(model.synsets)
+        val wordToNID = makeWordNIDs(model.lexes)
+        val synsetIdToNID = makeSynsetNIDs(model.synsets)
         val m = model.senses
             .associate { it.senseKey.id to (wordToNID[it.lCLemma]!! to synsetIdToNID[it.synsetId]!!) } // (sensekey, (lemma,synsetId))
         print2(ps, m)

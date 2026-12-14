@@ -20,6 +20,7 @@ value class Relation(val id: String) : Comparable<Relation>, Serializable {
         val SYNSET_RELATIONS = arrayOf(
             "hypernym", "hyponym",
             "instance_hypernym", "instance_hyponym",
+            "meronym", "holonym",
             "mero_location", "holo_location",
             "mero_member", "holo_member",
             "mero_part", "holo_part",

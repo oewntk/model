@@ -138,10 +138,13 @@ fun pronunciationFromOEWNData(dict: Map<String, Any>): Pronunciation {
  * - sense
  * - source
  */
-fun Lex.toOEWNDataValue(senseResolver: (SenseKey) -> Sense?, includeLexFile: Boolean = false, leaveRedundantRelation: Boolean = false): Map<String, Any> {
+fun Lex.toOEWNDataValue(
+    senseResolver: (SenseKey) -> Sense?,
+    includeLexFile: Boolean = false,
+): Map<String, Any> {
     val serializedSenses = senseKeys
         .map { senseResolver.invoke(it)!! }
-        .map { it.toOEWNData(leaveRedundantRelation = leaveRedundantRelation) }
+        .map { it.toOEWNData() }
         .toList()
     return mutableMapOf<String, Any>(
         KEY_SENSE to serializedSenses,
@@ -168,10 +171,10 @@ fun Lex.toOEWNDataValue(senseResolver: (SenseKey) -> Sense?, includeLexFile: Boo
  * - sense
  * - source
  */
-fun Lex.toOEWNData(senseResolver: (SenseKey) -> Sense?, includeLexFile: Boolean = false, leaveRedundantRelation: Boolean = false): Map<String, Any> {
+fun Lex.toOEWNData(senseResolver: (SenseKey) -> Sense?, includeLexFile: Boolean = false): Map<String, Any> {
     val serializedSenses = senseKeys
         .map { senseResolver.invoke(it)!! }
-        .map { it.toOEWNData(leaveRedundantRelation = leaveRedundantRelation) }
+        .map { it.toOEWNData() }
         .toList()
     return mutableMapOf(
         KEY_LEMMA to lemma.form,
@@ -195,12 +198,19 @@ fun Lex.toOEWNData(senseResolver: (SenseKey) -> Sense?, includeLexFile: Boolean 
  * @param dict dictionary
  * @return lex
  */
-fun lexFromOEWNData(lemma: Lemma, partOfSpeech: PartOfSpeech, discriminant: Discriminant?, dict: Map<String, Any>): Lex {
+fun lexFromOEWNData(
+    lemma: Lemma,
+    partOfSpeech: PartOfSpeech,
+    discriminant: Discriminant?,
+    dict: Map<String, Any>
+): Lex {
     val senseDicts = safeCast<List<Map<String, Any>>>(dict[KEY_SENSE]!!)
     val senseKeys = senseDicts.map { SenseKey(it[KEY_ID] as String) }.toList()
     return Lex(lemma, partOfSpeech, discriminant, senseKeys).apply {
         dict[KEY_FORM]?.let { forms = safeCast<List<String>>(it).toSet() }
-        dict[KEY_PRONUNCIATION]?.let { pronunciations = safeCast<List<Map<String, Any>>>(it).map { p -> pronunciationFromOEWNData(p) }.toSet() }
+        dict[KEY_PRONUNCIATION]?.let {
+            pronunciations = safeCast<List<Map<String, Any>>>(it).map { p -> pronunciationFromOEWNData(p) }.toSet()
+        }
     }
 }
 
@@ -219,17 +229,23 @@ fun lexFromOEWNData(lemma: Lemma, partOfSpeech: PartOfSpeech, discriminant: Disc
  * - sent
  * - <relations>
  */
-fun Sense.toOEWNData(includeVerbTemplates: Boolean = true, includeTagCount: Boolean = true, leaveRedundantRelation: Boolean = false): Map<String, Any> {
+fun Sense.toOEWNData(includeVerbTemplates: Boolean = true, includeTagCount: Boolean = true): Map<String, Any> {
     return mutableMapOf<String, Any>(
         KEY_ID to senseKey,
         KEY_SYNSET to synsetId,
     ).apply {
         adjPosition?.let { this[KEY_ADJPOSITION] = it }
-        examples?.let { this[KEY_SENSE_EXAMPLE] = it.map { it2 -> if (it2.source == null) it2.text else mapOf(KEY_TEXT to it2.text, KEY_SOURCE to it2.source) } }
+        examples?.let {
+            this[KEY_SENSE_EXAMPLE] = it.map { it2 ->
+                if (it2.source == null) it2.text else mapOf(
+                    KEY_TEXT to it2.text,
+                    KEY_SOURCE to it2.source
+                )
+            }
+        }
         verbFrames?.let { this[KEY_VERBFRAME] = it.toList() }
         if (includeVerbTemplates) verbTemplates?.let { this[KEY_VERBTEMPLATE] = it.toList() }
         relations
-            ?.filterNot { leaveRedundantRelation && it.key in INVERSE_SENSE_RELATIONS_SET }
             ?.forEach { (rel: Relation, targetIds) ->
                 this[rel.id] = targetIds.map { it.id }.toList()
             }
@@ -246,7 +262,13 @@ fun Sense.toOEWNData(includeVerbTemplates: Boolean = true, includeTagCount: Bool
  * @param dict dictionary
  * @return sense
  */
-fun senseFromOEWNData(lemma: Lemma, partOfSpeech: PartOfSpeech, discriminant: Discriminant?, idx: Int, dict: Map<String, Any>): Sense {
+fun senseFromOEWNData(
+    lemma: Lemma,
+    partOfSpeech: PartOfSpeech,
+    discriminant: Discriminant?,
+    idx: Int,
+    dict: Map<String, Any>
+): Sense {
     val lexId = LexId(lemma, partOfSpeech, discriminant)
     val senseId = SenseKey(dict[KEY_ID] as String)
     val synsetId = SynsetId(dict[KEY_SYNSET] as String)
@@ -275,9 +297,9 @@ fun senseFromOEWNData(lemma: Lemma, partOfSpeech: PartOfSpeech, discriminant: Di
  * @receiver sequence of senses
  * @return list of serialized senses
  */
-fun Sequence<Sense>.toOEWNData(leaveRedundantRelation: Boolean = false): List<Any> {
+fun Sequence<Sense>.toOEWNData(): List<Any> {
     return this
-        .map { it.toOEWNData(leaveRedundantRelation = leaveRedundantRelation) }
+        .map { it.toOEWNData() }
         .toList()
 }
 
@@ -298,17 +320,23 @@ fun Sequence<Sense>.toOEWNData(leaveRedundantRelation: Boolean = false): List<An
  * - ili
  * - <relations>
  */
-fun Synset.toOEWNDataValue(includeLexFile: Boolean = false, leaveRedundantRelation: Boolean = false): Map<String, Any> {
+fun Synset.toOEWNDataValue(includeLexFile: Boolean = false): Map<String, Any> {
     return mutableMapOf(
         KEY_PART_OF_SPEECH to type.value,
         KEY_DEFINITION to definitions,
         KEY_MEMBERS to members.toList(),
         KEY_DOMAIN to domain,
     ).apply {
-        examples?.let { this[KEY_EXAMPLE] = it.map { it2 -> if (it2.source == null) it2.text else mapOf(KEY_SOURCE to it2.source, KEY_TEXT to it2.text) } }
+        examples?.let {
+            this[KEY_EXAMPLE] = it.map { it2 ->
+                if (it2.source == null) it2.text else mapOf(
+                    KEY_SOURCE to it2.source,
+                    KEY_TEXT to it2.text
+                )
+            }
+        }
         usages?.let { this[KEY_USAGE] = it }
         relations
-            ?.filterNot { leaveRedundantRelation && it.key in INVERSE_SYNSET_RELATIONS_SET }
             ?.forEach { (rel, targetIds) ->
                 this[rel.id] = targetIds.map { it.id }.toList()
             }
@@ -340,12 +368,19 @@ fun Synset.toOEWNData(includeLexFile: Boolean = false, leaveRedundantRelation: B
         KEY_SYNSETTYPE to type.value,
         KEY_DEFINITION to definitions,
         KEY_MEMBERS to members.toList(),
-        KEY_DOMAIN to domain,
+        // TODO KEY_DOMAIN to domain,
     ).apply {
-        examples?.let { this[KEY_EXAMPLE] = it.map { it2 -> if (it2.source == null) it2.text else mapOf(KEY_SOURCE to it2.source, KEY_TEXT to it2.text) } }
+        examples?.let {
+            this[KEY_EXAMPLE] = it.map { it2 ->
+                if (it2.source == null) it2.text else mapOf(
+                    KEY_SOURCE to it2.source,
+                    KEY_TEXT to it2.text
+                )
+            }
+        }
         usages?.let { this[KEY_USAGE] = it }
         relations
-            ?.filterNot { leaveRedundantRelation && it.key in INVERSE_SYNSET_RELATIONS_SET }
+            ?.filterNot { leaveRedundantRelation && it.key in IGNORE_SYNSET_RELATIONS }
             ?.forEach { (rel, targetIds) ->
                 this[rel.id] = targetIds.map { it.id }.toList()
             }
@@ -400,12 +435,12 @@ fun synsetFromOEWNData(synsetId: SynsetId, dict: Map<String, Any>, includeLexFil
  * @receiver sequence of synsets
  * @return dict of synset by id
  */
-fun Sequence<Synset>.toOEWNData(leaveRedundantRelation: Boolean = false): Map<String, Any> = this.associate { it.synsetId.id to it.toOEWNDataValue(leaveRedundantRelation = leaveRedundantRelation) }
+fun Sequence<Synset>.toOEWNData(): Map<String, Any> = this.associate { it.synsetId.id to it.toOEWNDataValue() }
 
 /**
  * Synsets by id to OEWN serializable dict
  */
-fun Map<SynsetId, Synset>.toOEWNData(leaveRedundantRelation: Boolean = false): Map<SynsetId, Any> = this.mapValues { it.value.toOEWNDataValue(leaveRedundantRelation = leaveRedundantRelation) }
+fun Map<SynsetId, Synset>.toOEWNData(): Map<SynsetId, Any> = this.mapValues { it.value.toOEWNDataValue() }
 
 // L E X E S
 
@@ -416,19 +451,25 @@ fun Map<SynsetId, Synset>.toOEWNData(leaveRedundantRelation: Boolean = false): M
  * @param senseResolver senseKey to sense resolver
  * @return dict by lemma
  */
-fun Sequence<Lex>.toOEWNData(senseResolver: (SenseKey) -> Sense, leaveRedundantRelation: Boolean = false): Map<String, Map<String, Map<String, Any>>> {
+fun Sequence<Lex>.toOEWNData(
+    senseResolver: (SenseKey) -> Sense,
+): Map<String, Map<String, Map<String, Any>>> {
     val hypermap1: HyperMap1 = this.lexByLemmaThenByKey2()
-    return hypermap1.toOEWNData(senseResolver, leaveRedundantRelation = leaveRedundantRelation)
+    return hypermap1.toOEWNData(senseResolver)
 }
 
-fun Sequence<Lex>.toOEWNDataAlt(senseResolver: (SenseKey) -> Sense, leaveRedundantRelation: Boolean = false): Map<String, Map<String, Map<String, Any>>> {
+fun Sequence<Lex>.toOEWNDataAlt(
+    senseResolver: (SenseKey) -> Sense,
+): Map<String, Map<String, Map<String, Any>>> {
     return mutableMapOf<String, Map<String, Map<String, Any>>>()
         .apply {
             this@toOEWNDataAlt
                 .sortedBy { it.lemma }
                 .groupBy { it.lemma.form }
                 .forEach { (lemma, lexes) ->
-                    this[lemma] = lexes.associate { it.key2.id to it.toOEWNDataValue(senseResolver, leaveRedundantRelation = leaveRedundantRelation) }
+                    this[lemma] = lexes.associate {
+                        it.key2.id to it.toOEWNDataValue(senseResolver)
+                    }
                 }
         }
 }
@@ -438,13 +479,17 @@ fun Sequence<Lex>.toOEWNDataAlt(senseResolver: (SenseKey) -> Sense, leaveRedunda
  *
  * @receiver hypermap1 (lex by lemma then by key2)
  */
-fun HyperMap1.toOEWNData(senseResolver: (SenseKey) -> Sense, leaveRedundantRelation: Boolean = false): Map<String, Map<String, Map<String, Any>>> {
+fun HyperMap1.toOEWNData(
+    senseResolver: (SenseKey) -> Sense,
+): Map<String, Map<String, Map<String, Any>>> {
     return this
         .mapKeys { (lemma, _) -> lemma.form }
         .mapValues { (_, v) ->
             v
                 .mapKeys { (key2, _) -> key2.id }
-                .mapValues { (_, lex) -> lex.toOEWNDataValue(senseResolver = { senseResolver(it) }, leaveRedundantRelation = leaveRedundantRelation) }.toSortedMap()
+                .mapValues { (_, lex) ->
+                    lex.toOEWNDataValue({ senseResolver(it) })
+                }.toSortedMap()
         }.toSortedMap()
 }
 
@@ -457,7 +502,12 @@ fun lexesAndSensesFromOEWNData(dict: Map<String, Map<String, Map<String, Any>>>)
     val lexes = entries(dict).map {
         val (lemma, key2, value2) = it
         val lexDict = safeCast<Map<String, Any>>(value2)
-        lexFromOEWNData(Lemma(lemma), PartOfSpeech.fromKey2(Key2(key2)), SynsetType.discriminantFromKey2(Key2(key2)), lexDict)
+        lexFromOEWNData(
+            Lemma(lemma),
+            PartOfSpeech.fromKey2(Key2(key2)),
+            SynsetType.discriminantFromKey2(Key2(key2)),
+            lexDict
+        )
     }
     // senses
     val senses = entries(dict).flatMap {
@@ -465,7 +515,13 @@ fun lexesAndSensesFromOEWNData(dict: Map<String, Map<String, Map<String, Any>>>)
         val lexDict = safeCast<Map<String, Any>>(value2)
         val senseDicts = safeCast<List<Map<String, Any>>>(lexDict[KEY_SENSE]!!)
         senseDicts.withIndex().map { (idx, senseDict) ->
-            senseFromOEWNData(Lemma(lemma), PartOfSpeech.fromKey2(Key2(key2)), SynsetType.discriminantFromKey2(Key2(key2)), idx, senseDict)
+            senseFromOEWNData(
+                Lemma(lemma),
+                PartOfSpeech.fromKey2(Key2(key2)),
+                SynsetType.discriminantFromKey2(Key2(key2)),
+                idx,
+                senseDict
+            )
         }
     }
 
@@ -480,13 +536,13 @@ fun lexesAndSensesFromOEWNData(dict: Map<String, Map<String, Map<String, Any>>>)
  * @receiver core model
  * @yield content (either lex entries or synsets) to file
  */
-fun CoreModel.toOneOEWNDataSeq(leaveRedundantRelation: Boolean = false): Sequence<Pair<Map<String, Any>, Filename>> {
+fun CoreModel.toOneOEWNDataSeq(): Sequence<Pair<Map<String, Any>, Filename>> {
 
     return sequence {
-        val lexData = lexes.asSequence().toOEWNData(senseResolver, leaveRedundantRelation = leaveRedundantRelation)
+        val lexData = lexes.asSequence().toOEWNData(senseResolver)
         yield(lexData to "entries-all") // yield content with source file base
 
-        val synsetData = synsets.asSequence().toOEWNData(leaveRedundantRelation = leaveRedundantRelation)
+        val synsetData = synsets.asSequence().toOEWNData()
         yield(synsetData to "data-all")  // yield content with source file base
     }
 }
@@ -497,8 +553,8 @@ fun CoreModel.toOneOEWNDataSeq(leaveRedundantRelation: Boolean = false): Sequenc
  * @receiver core model
  * @return lex entries or synsets contents
  */
-fun CoreModel.toOneOEWNData(leaveRedundantRelation: Boolean = false): Pair<Map<String, Any>, Map<String, Any>> {
-    val serializables = toOneOEWNDataSeq(leaveRedundantRelation = leaveRedundantRelation).iterator()
+fun CoreModel.toOneOEWNData(): Pair<Map<String, Any>, Map<String, Any>> {
+    val serializables = toOneOEWNDataSeq().iterator()
     val (serializable1, _) = serializables.next() // lexes
     val (serializable2, _) = serializables.next() //synsets
     return serializable1 to serializable2
@@ -510,7 +566,7 @@ fun CoreModel.toOneOEWNData(leaveRedundantRelation: Boolean = false): Pair<Map<S
  * @receiver core model
  * @yield content (either lex entries or synsets) to file
  */
-fun CoreModel.toSplitOEWNData(generated: Boolean = false, leaveRedundantRelation: Boolean = false): Sequence<Pair<Map<String, Any>, Filename>> {
+fun CoreModel.toSplitOEWNData(generated: Boolean = false): Sequence<Pair<Map<String, Any>, Filename>> {
 
     return sequence {
         lexes
@@ -521,7 +577,7 @@ fun CoreModel.toSplitOEWNData(generated: Boolean = false, leaveRedundantRelation
                 } else it.lexfile
             }
             .forEach { (file, lexes) ->
-                val lexData = lexes.asSequence().toOEWNData(senseResolver, leaveRedundantRelation = leaveRedundantRelation)
+                val lexData = lexes.asSequence().toOEWNData(senseResolver)
                 yield(lexData to file) // yield content with source file base
             }
 
@@ -530,7 +586,7 @@ fun CoreModel.toSplitOEWNData(generated: Boolean = false, leaveRedundantRelation
             .sortedBy { it.synsetId }
             .groupBy { it.lexfile }
             .forEach { (lexfile, synsets) ->
-                val synsetData = synsets.asSequence().toOEWNData(leaveRedundantRelation = leaveRedundantRelation)
+                val synsetData = synsets.asSequence().toOEWNData()
                 yield(synsetData to lexfile)  // yield content with source file base
             }
 
@@ -542,7 +598,7 @@ fun CoreModel.toSplitOEWNData(generated: Boolean = false, leaveRedundantRelation
                 } else it.lexfile
             }
             .forEach { (file, lexes) ->
-                val lexData = lexes.asSequence().toOEWNData(senseResolver, leaveRedundantRelation = leaveRedundantRelation)
+                val lexData = lexes.asSequence().toOEWNData(senseResolver)
                 yield(lexData to file) // yield content with source file base
             }
 
@@ -551,7 +607,7 @@ fun CoreModel.toSplitOEWNData(generated: Boolean = false, leaveRedundantRelation
             .sortedBy { it.synsetId }
             .groupBy { it.lexfile }
             .forEach { (lexfile, synsets) ->
-                val synsetData = synsets.asSequence().toOEWNData(leaveRedundantRelation = leaveRedundantRelation)
+                val synsetData = synsets.asSequence().toOEWNData()
                 yield(synsetData to lexfile)  // yield content with source file base
             }
     }

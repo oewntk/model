@@ -368,7 +368,7 @@ fun Synset.toOEWNData(includeLexFile: Boolean = false): Map<String, Any> {
         KEY_SYNSETTYPE to type.value,
         KEY_DEFINITION to definitions,
         KEY_MEMBERS to members.toList(),
-        // TODO KEY_DOMAIN to domain,
+        KEY_DOMAIN to domain,
     ).apply {
         examples?.let {
             this[KEY_EXAMPLE] = it.map { it2 ->

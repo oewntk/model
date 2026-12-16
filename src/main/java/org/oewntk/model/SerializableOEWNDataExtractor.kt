@@ -6,7 +6,7 @@ import org.oewntk.model.Relation.Companion.SYNSET_RELATIONS
 
 typealias Filename = String
 
-private const val LEGACY: Boolean = true
+private const val LEGACY: Boolean = false
 
 // K E Y S
 
@@ -398,7 +398,7 @@ fun Synset.toOEWNData(includeLexFile: Boolean = !LEGACY, includeDomain: Boolean 
 fun synsetFromOEWNData(synsetId: SynsetId, dict: Map<String, Any>, includeLexFile: Boolean = !LEGACY): Synset {
 
     val type = SynsetType.fromChar((dict[KEY_PART_OF_SPEECH] as String)[0])
-    val domain = dict[KEY_DOMAIN] as Domain
+    val domain = dict[KEY_DOMAIN] as Domain?
     val members = safeCast<List<String>>(dict[KEY_MEMBERS]!!)
     val definitions = safeCast<List<String>>(dict[KEY_DEFINITION]!!)
     val examples = dict[KEY_EXAMPLE]?.let { examplesFromOEWNData(safeCast(it)) }
@@ -415,7 +415,7 @@ fun synsetFromOEWNData(synsetId: SynsetId, dict: Map<String, Any>, includeLexFil
     val source = dict[KEY_SOURCE] as String?
     val lexfile = dict[KEY_LEXFILE] as String?
     return Synset(
-        synsetId, type, domain, members.map(::Lemma).toSet(), definitions,
+        synsetId, type, domain ?: "", members.map(::Lemma).toSet(), definitions,
         examples = examples,
         usages = usages,
         relations = relations,
